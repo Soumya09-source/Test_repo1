@@ -1,5 +1,947 @@
-[2026-11-20 10:30:12] ERROR: Database connection failed.
-[2026-11-20 11:15:43] ERROR: Authentication token expired.
-[2026-11-21 09:20:11] ERROR: API returned HTTP 500.
-[2026-11-21 14:35:29] ERROR: Task creation failed.
-[2026-11-22 08:45:10] ERROR: Unit test execution failed.
+Seeded benchmark examples below are illustrative and were not produced by a
+command execution. Actual test-run output is appended under a separate header.
+
+[SEEDED SAMPLE | 2026-11-20T10:30:12Z] DATABASE / src/database/connection.py
+ERROR: transaction rollback did not discard task row after abort.
+  File "tests/test_database.py", line 54, in test_connection_rolls_back_failed_transaction
+    assert count == 0
+AssertionError: assert 1 == 0
+
+[SEEDED SAMPLE | 2026-11-21T09:20:11Z] API / src/api/routes.py
+FAIL: GET /tasks/999 returned 400; expected 404 for a missing task.
+
+[SEEDED SAMPLE | 2026-11-21T14:35:29Z] LOGIC / src/services/task_service.py
+FAIL: completion endpoint marked an already-completed task incomplete.
+
+[SEEDED SAMPLE | 2026-11-22T08:45:10Z] AUTH / src/api/authentication.py
+FAIL: a valid token with 20 seconds remaining was rejected as expired.
+
+
+=== COMMAND INVOCATION (NO TESTS RUN): python -m pytest -q (2026-11-24) ===
+/bin/bash: python: command not found
+This invocation did not execute pytest; the python3 invocation below did.
+
+=== ACTUAL EXECUTION: python3 -m pytest -q (2026-11-24) ===
+FF.F.F..FF..FFFFF2026-11-24 14:28:43,985 ERROR task_management.database: SQLite operation failed for /private/var/folders/v7/8bhtbq9570v708jtybwzl6t40000gn/T/pytest-of-soumya/pytest-0/test_api_supports_description_0/update.db
+Traceback (most recent call last):
+  File "/Users/soumya/Desktop/task-management-system/src/database/connection.py", line 35, in connect
+    yield connection
+  File "/Users/soumya/Desktop/task-management-system/src/services/task_service.py", line 112, in update_task
+    cursor = connection.execute(
+        f"UPDATE tasks SET {assignments} WHERE id = ?", parameters
+    )
+sqlite3.OperationalError: near "WHERE": syntax error
+2026-11-24 14:28:43,985 ERROR task_management: Request PUT /tasks/1 failed due to a database error
+Traceback (most recent call last):
+  File "/Users/soumya/Desktop/task-management-system/src/database/connection.py", line 35, in connect
+    yield connection
+  File "/Users/soumya/Desktop/task-management-system/src/services/task_service.py", line 112, in update_task
+    cursor = connection.execute(
+        f"UPDATE tasks SET {assignments} WHERE id = ?", parameters
+    )
+sqlite3.OperationalError: near "WHERE": syntax error
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py", line 152, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py", line 745, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py", line 374, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+        _run_sync_endpoint, function=dependant.call, arguments=values
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/telemetry/_api.py", line 244, in _run_sync_endpoint
+    return function(**arguments)
+  File "/Users/soumya/Desktop/task-management-system/src/api/routes.py", line 102, in update_task
+    return _response(service.update_task(task_id, values))
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/soumya/Desktop/task-management-system/src/services/task_service.py", line 111, in update_task
+    with self.database.connect() as connection:
+         ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/soumya/Desktop/task-management-system/src/database/connection.py", line 40, in connect
+    raise DatabaseError("Task database operation failed") from exc
+src.database.connection.DatabaseError: Task database operation failed
+FF.FFF..........                                        [100%]
+=================================== FAILURES ===================================
+________________________ test_create_and_retrieve_tasks ________________________
+
+client = <starlette.testclient.TestClient object at 0x107cd9be0>
+
+    def test_create_and_retrieve_tasks(client):
+        created = client.post(
+            "/tasks", json={"title": "API task", "description": "Created over HTTP"}
+        )
+    
+>       assert created.status_code == 201
+E       assert 200 == 201
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/test_api.py:19: AssertionError
+____________________ test_update_delete_and_complete_tasks _____________________
+
+client = <starlette.testclient.TestClient object at 0x120125950>
+
+    def test_update_delete_and_complete_tasks(client):
+        task = client.post("/tasks", json={"title": "Initial"}).json()
+    
+        updated = client.put(
+            f"/tasks/{task['id']}", json={"title": "Updated", "description": "Details"}
+        )
+        assert updated.status_code == 200
+        assert updated.json()["title"] == "Updated"
+        assert updated.json()["description"] == "Details"
+    
+        completed = client.post(f"/tasks/{task['id']}/complete")
+        assert completed.status_code == 200
+>       assert completed.json()["completed"] is True
+E       assert False is True
+
+tests/test_api.py:40: AssertionError
+_______________ test_invalid_titles_return_validation_errors[  ] _______________
+
+client = <starlette.testclient.TestClient object at 0x1201af100>, title = '  '
+
+    @pytest.mark.parametrize("title", ["", "  ", "x" * 201])
+    def test_invalid_titles_return_validation_errors(client, title):
+        response = client.post("/tasks", json={"title": title})
+>       assert response.status_code == 422
+E       assert 400 == 422
+E        +  where 400 = <Response [400 Bad Request]>.status_code
+
+tests/test_api.py:50: AssertionError
+_________ test_missing_tasks_and_invalid_updates_return_client_errors __________
+
+client = <starlette.testclient.TestClient object at 0x1202143b0>
+
+    def test_missing_tasks_and_invalid_updates_return_client_errors(client):
+>       assert client.get("/tasks/999").status_code == 404
+E       AssertionError: assert 400 == 404
+E        +  where 400 = <Response [400 Bad Request]>.status_code
+E        +    where <Response [400 Bad Request]> = get('/tasks/999')
+E        +      where get = <starlette.testclient.TestClient object at 0x1202143b0>.get
+
+tests/test_api.py:54: AssertionError
+__________________ test_token_with_time_remaining_is_accepted __________________
+
+    def test_token_with_time_remaining_is_accepted():
+        token = issue_token(
+            "benchmark-user", "test-secret", expires_in_seconds=20, now=1000
+        )
+    
+>       assert verify_token(token, "test-secret", now=1000).subject == "benchmark-user"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_authentication.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'eyJzdWIiOiJiZW5jaG1hcmstdXNlciIsImV4cCI6MTAyMH0.1yo7_iYAfCHMH6b0tDkzJ69Z0omozuweM9QM7rJJ9bM'
+secret = 'test-secret', now = 1000
+
+    def verify_token(
+        token: str, secret: str | bytes, now: int | None = None
+    ) -> AuthenticatedUser:
+        encoded_payload, encoded_signature = token.split(".", maxsplit=1)
+        signature = _decode(encoded_signature)
+        expected_signature = hmac.new(
+            _secret_bytes(secret), encoded_payload.encode("ascii"), hashlib.sha256
+        ).digest()
+        if not hmac.compare_digest(signature, expected_signature):
+            raise AuthenticationError("Invalid bearer token signature")
+    
+        payload = json.loads(_decode(encoded_payload))
+        if not isinstance(payload, dict) or not isinstance(payload.get("sub"), str):
+            raise AuthenticationError("Invalid bearer token payload")
+        expiration = payload.get("exp")
+        if not isinstance(expiration, int):
+            raise AuthenticationError("Invalid bearer token expiration")
+        current_time = int(time.time()) if now is None else now
+        if expiration <= current_time + 30:
+>           raise AuthenticationError("Bearer token has expired")
+E           src.api.authentication.AuthenticationError: Bearer token has expired
+
+src/api/authentication.py:72: AuthenticationError
+_______________ test_malformed_token_raises_authentication_error _______________
+
+    def test_malformed_token_raises_authentication_error():
+        with pytest.raises(AuthenticationError):
+>           verify_token("not-a-token", "test-secret", now=1000)
+
+tests/test_authentication.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'not-a-token', secret = 'test-secret', now = 1000
+
+    def verify_token(
+        token: str, secret: str | bytes, now: int | None = None
+    ) -> AuthenticatedUser:
+>       encoded_payload, encoded_signature = token.split(".", maxsplit=1)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 2, got 1)
+
+src/api/authentication.py:56: ValueError
+________________ test_connection_rolls_back_failed_transaction _________________
+
+tmp_path = PosixPath('/private/var/folders/v7/8bhtbq9570v708jtybwzl6t40000gn/T/pytest-of-soumya/pytest-0/test_connection_rolls_back_fai0')
+
+    def test_connection_rolls_back_failed_transaction(tmp_path):
+        database = Database(tmp_path / "tasks.db")
+        database.initialize()
+    
+        with pytest.raises(RuntimeError, match="abort transaction"):
+            with database.connect() as connection:
+                connection.execute(
+                    "INSERT INTO tasks (title, created_at) VALUES (?, ?)",
+                    ("Rolled back", "2026-01-01T00:00:00+00:00"),
+                )
+                raise RuntimeError("abort transaction")
+    
+        with database.connect() as connection:
+            count = connection.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
+>       assert count == 0
+E       assert 1 == 0
+
+tests/test_database.py:53: AssertionError
+_____________________ test_api_task_filter_and_sort_order ______________________
+
+tmp_path = PosixPath('/private/var/folders/v7/8bhtbq9570v708jtybwzl6t40000gn/T/pytest-of-soumya/pytest-0/test_api_task_filter_and_sort_0')
+
+    def test_api_task_filter_and_sort_order(tmp_path):
+        with TestClient(create_app(tmp_path / "integration.db")) as client:
+            first = client.post("/tasks", json={"title": "First"}).json()
+            second = client.post("/tasks", json={"title": "Second"}).json()
+            client.post(f"/tasks/{first['id']}/complete")
+    
+>           assert [task["title"] for task in client.get("/tasks?sort=asc").json()] == [
+                "First",
+                "Second",
+            ]
+E           AssertionError: assert ['Second', 'First'] == ['First', 'Second']
+E             
+E             At index 0 diff: 'Second' != 'First'
+E             Use -v to get more diff
+
+tests/test_integration.py:12: AssertionError
+_____________________ test_api_rejects_nonpositive_task_id _____________________
+
+tmp_path = PosixPath('/private/var/folders/v7/8bhtbq9570v708jtybwzl6t40000gn/T/pytest-of-soumya/pytest-0/test_api_rejects_nonpositive_t0')
+
+    def test_api_rejects_nonpositive_task_id(tmp_path):
+        with TestClient(create_app(tmp_path / "ids.db")) as client:
+>           assert client.get("/tasks/0").status_code == 422
+                   ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_integration.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/httpx2/_client.py:1107: in get
+    return self.request(
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/testclient.py:518: in request
+    return super().request(
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/httpx2/_client.py:791: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/httpx2/_client.py:988: in send
+    raise exc
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/httpx2/_client.py:982: in send
+    response.read()
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/httpx2/_models.py:890: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/httpx2/_models.py:906: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/httpx2/_models.py:961: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/httpx2/_client.py:138: in __iter__
+    yield from self._stream
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/testclient.py:384: in iter_body
+    exit_stack.close()
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py:627: in close
+    self.__exit__(None, None, None)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py:619: in __exit__
+    raise exc
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py:604: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/testclient.py:399: in close_app
+    raise exception
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/applications.py:1194: in __call__
+    await super().__call__(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/telemetry/_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:2811: in app
+    await route.handle(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:1839: in handle
+    await self.original_router.handle(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:2894: in handle
+    await included_router._handle_selected(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:1865: in _handle_selected
+    await original_route.handle(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:1328: in handle
+    await effective_context.app(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:166: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:152: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:745: in app
+    raw_response = await run_endpoint_function(
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:374: in run_endpoint_function
+    return await run_in_threadpool(
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/telemetry/_api.py:244: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/api/routes.py:91: in get_task
+    return _response(service.get_task(task_id))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <src.services.task_service.TaskService object at 0x1202a8d50>
+task_id = 0
+
+    def get_task(self, task_id: int) -> Task:
+        if task_id < 1:
+>           raise TaskValidationError("Task ID must be a positive integer")
+E           src.services.task_service.TaskValidationError: Task ID must be a positive integer
+
+src/services/task_service.py:87: TaskValidationError
+_________________ test_delete_removes_only_the_requested_task __________________
+
+tmp_path = PosixPath('/private/var/folders/v7/8bhtbq9570v708jtybwzl6t40000gn/T/pytest-of-soumya/pytest-0/test_delete_removes_only_the_r0')
+
+    def test_delete_removes_only_the_requested_task(tmp_path):
+        with TestClient(create_app(tmp_path / "delete.db")) as client:
+            first = client.post("/tasks", json={"title": "Keep"}).json()
+            second = client.post("/tasks", json={"title": "Remove"}).json()
+    
+            response = client.delete(f"/tasks/{second['id']}")
+    
+>           assert response.status_code == 204
+E           assert 200 == 204
+E            +  where 200 = <Response [200 OK]>.status_code
+
+tests/test_integration.py:33: AssertionError
+____________ test_relative_database_path_uses_project_configuration ____________
+
+tmp_path = PosixPath('/private/var/folders/v7/8bhtbq9570v708jtybwzl6t40000gn/T/pytest-of-soumya/pytest-0/test_relative_database_path_us0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1201fefd0>
+
+    def test_relative_database_path_uses_project_configuration(
+        tmp_path, monkeypatch
+    ):
+        monkeypatch.chdir(tmp_path)
+    
+        create_app()
+    
+        assert (PROJECT_ROOT / "data" / "tasks.db").exists()
+>       assert not (tmp_path / "data" / "tasks.db").exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = ((PosixPath('/private/var/folders/v7/8bhtbq9570v708jtybwzl6t40000gn/T/pytest-of-soumya/pytest-0/test_relative_database_path_us0') / 'data') / 'tasks.db').exists
+
+/Users/soumya/Desktop/task-management-system/tests/test_integration.py:45: AssertionError
+__________________ test_api_supports_description_only_updates __________________
+
+tmp_path = PosixPath('/private/var/folders/v7/8bhtbq9570v708jtybwzl6t40000gn/T/pytest-of-soumya/pytest-0/test_api_supports_description_0')
+
+    def test_api_supports_description_only_updates(tmp_path):
+        with TestClient(create_app(tmp_path / "update.db")) as client:
+            task = client.post("/tasks", json={"title": "Task"}).json()
+    
+            response = client.put(
+                f"/tasks/{task['id']}", json={"description": "New description"}
+            )
+    
+>           assert response.status_code == 200
+E           assert 500 == 200
+E            +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests/test_integration.py:56: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    task_management.database:connection.py:39 SQLite operation failed for /private/var/folders/v7/8bhtbq9570v708jtybwzl6t40000gn/T/pytest-of-soumya/pytest-0/test_api_supports_description_0/update.db
+Traceback (most recent call last):
+  File "/Users/soumya/Desktop/task-management-system/src/database/connection.py", line 35, in connect
+    yield connection
+  File "/Users/soumya/Desktop/task-management-system/src/services/task_service.py", line 112, in update_task
+    cursor = connection.execute(
+        f"UPDATE tasks SET {assignments} WHERE id = ?", parameters
+    )
+sqlite3.OperationalError: near "WHERE": syntax error
+ERROR    task_management:main.py:81 Request PUT /tasks/1 failed due to a database error
+Traceback (most recent call last):
+  File "/Users/soumya/Desktop/task-management-system/src/database/connection.py", line 35, in connect
+    yield connection
+  File "/Users/soumya/Desktop/task-management-system/src/services/task_service.py", line 112, in update_task
+    cursor = connection.execute(
+        f"UPDATE tasks SET {assignments} WHERE id = ?", parameters
+    )
+sqlite3.OperationalError: near "WHERE": syntax error
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py", line 152, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py", line 745, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py", line 374, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+        _run_sync_endpoint, function=dependant.call, arguments=values
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/telemetry/_api.py", line 244, in _run_sync_endpoint
+    return function(**arguments)
+  File "/Users/soumya/Desktop/task-management-system/src/api/routes.py", line 102, in update_task
+    return _response(service.update_task(task_id, values))
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/soumya/Desktop/task-management-system/src/services/task_service.py", line 111, in update_task
+    with self.database.connect() as connection:
+         ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/soumya/Desktop/task-management-system/src/database/connection.py", line 40, in connect
+    raise DatabaseError("Task database operation failed") from exc
+src.database.connection.DatabaseError: Task database operation failed
+_____________ test_api_task_pagination_returns_the_requested_page ______________
+
+tmp_path = PosixPath('/private/var/folders/v7/8bhtbq9570v708jtybwzl6t40000gn/T/pytest-of-soumya/pytest-0/test_api_task_pagination_retur0')
+
+    def test_api_task_pagination_returns_the_requested_page(tmp_path):
+        with TestClient(create_app(tmp_path / "pages.db")) as client:
+            client.post("/tasks", json={"title": "First"})
+            client.post("/tasks", json={"title": "Second"})
+            client.post("/tasks", json={"title": "Third"})
+    
+            page = client.get("/tasks?sort=desc&limit=1&offset=1")
+    
+>           assert [task["title"] for task in page.json()] == ["Second"]
+E           AssertionError: assert ['Third'] == ['Second']
+E             
+E             At index 0 diff: 'Third' != 'Second'
+E             Use -v to get more diff
+
+tests/test_integration.py:68: AssertionError
+__________________________ test_update_existing_task ___________________________
+
+service = <src.services.task_service.TaskService object at 0x1201f0940>
+
+    def test_update_existing_task(service):
+        created = service.create_task("Old title")
+    
+        updated = service.update_task(
+            created.id,
+            {"title": "New title", "description": "Updated", "completed": True},
+        )
+    
+        assert updated.title == "New title"
+        assert updated.description == "Updated"
+>       assert updated.completed is True
+E       AssertionError: assert False is True
+E        +  where False = Task(id=1, title='New title', description='Updated', completed=False, created_at=datetime.datetime(2026, 11, 24, 8, 58, 44, 50, tzinfo=datetime.timezone.utc)).completed
+
+tests/test_services.py:39: AssertionError
+_______________________________ test_delete_task _______________________________
+
+service = <src.services.task_service.TaskService object at 0x107d37a10>
+
+    def test_delete_task(service):
+        created = service.create_task("Remove me")
+    
+>       service.delete_task(created.id)
+
+tests/test_services.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <src.services.task_service.TaskService object at 0x107d37a10>
+task_id = 1
+
+    def delete_task(self, task_id: int) -> None:
+        with self.database.connect() as connection:
+            cursor = connection.execute("DELETE FROM tasks WHERE id != ?", (task_id,))
+            if cursor.rowcount == 0:
+>               raise TaskNotFoundError("Task not found")
+E               src.services.task_service.TaskNotFoundError: Task not found
+
+src/services/task_service.py:126: TaskNotFoundError
+______________________________ test_complete_task ______________________________
+
+service = <src.services.task_service.TaskService object at 0x107d37890>
+
+    def test_complete_task(service):
+        created = service.create_task("Finish me")
+    
+        completed = service.complete_task(created.id)
+    
+>       assert completed.completed is True
+E       AssertionError: assert False is True
+E        +  where False = Task(id=1, title='Finish me', description='', completed=False, created_at=datetime.datetime(2026, 11, 24, 8, 58, 44, 5512, tzinfo=datetime.timezone.utc)).completed
+
+tests/test_services.py:58: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_api.py::test_create_and_retrieve_tasks - assert 200 == 201
+FAILED tests/test_api.py::test_update_delete_and_complete_tasks - assert Fals...
+FAILED tests/test_api.py::test_invalid_titles_return_validation_errors[  ] - ...
+FAILED tests/test_api.py::test_missing_tasks_and_invalid_updates_return_client_errors
+FAILED tests/test_authentication.py::test_token_with_time_remaining_is_accepted
+FAILED tests/test_authentication.py::test_malformed_token_raises_authentication_error
+FAILED tests/test_database.py::test_connection_rolls_back_failed_transaction
+FAILED tests/test_integration.py::test_api_task_filter_and_sort_order - Asser...
+FAILED tests/test_integration.py::test_api_rejects_nonpositive_task_id - src....
+FAILED tests/test_integration.py::test_delete_removes_only_the_requested_task
+FAILED tests/test_integration.py::test_relative_database_path_uses_project_configuration
+FAILED tests/test_integration.py::test_api_supports_description_only_updates
+FAILED tests/test_integration.py::test_api_task_pagination_returns_the_requested_page
+FAILED tests/test_services.py::test_update_existing_task - AssertionError: as...
+FAILED tests/test_services.py::test_delete_task - src.services.task_service.T...
+FAILED tests/test_services.py::test_complete_task - AssertionError: assert Fa...
+16 failed, 17 passed in 0.55s
+
+=== ACTUAL EXECUTION: python3 -m pytest -q --tb=short (2026-11-24) ===
+FF.F.F..FF..FFFFFF2026-11-24 14:29:53,276 ERROR task_management.database: SQLite operation failed for /private/var/folders/v7/8bhtbq9570v708jtybwzl6t40000gn/T/pytest-of-soumya/pytest-1/test_api_supports_description_0/update.db
+Traceback (most recent call last):
+  File "/Users/soumya/Desktop/task-management-system/src/database/connection.py", line 35, in connect
+    yield connection
+  File "/Users/soumya/Desktop/task-management-system/src/services/task_service.py", line 112, in update_task
+    cursor = connection.execute(
+        f"UPDATE tasks SET {assignments} WHERE id = ?", parameters
+    )
+sqlite3.OperationalError: near "WHERE": syntax error
+2026-11-24 14:29:53,276 ERROR task_management: Request PUT /tasks/1 failed due to a database error
+Traceback (most recent call last):
+  File "/Users/soumya/Desktop/task-management-system/src/database/connection.py", line 35, in connect
+    yield connection
+  File "/Users/soumya/Desktop/task-management-system/src/services/task_service.py", line 112, in update_task
+    cursor = connection.execute(
+        f"UPDATE tasks SET {assignments} WHERE id = ?", parameters
+    )
+sqlite3.OperationalError: near "WHERE": syntax error
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py", line 152, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py", line 745, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py", line 374, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+        _run_sync_endpoint, function=dependant.call, arguments=values
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/telemetry/_api.py", line 244, in _run_sync_endpoint
+    return function(**arguments)
+  File "/Users/soumya/Desktop/task-management-system/src/api/routes.py", line 102, in update_task
+    return _response(service.update_task(task_id, values))
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/soumya/Desktop/task-management-system/src/services/task_service.py", line 111, in update_task
+    with self.database.connect() as connection:
+         ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/soumya/Desktop/task-management-system/src/database/connection.py", line 40, in connect
+    raise DatabaseError("Task database operation failed") from exc
+src.database.connection.DatabaseError: Task database operation failed
+FF.FFF..........                                       [100%]
+=================================== FAILURES ===================================
+________________________ test_create_and_retrieve_tasks ________________________
+tests/test_api.py:19: in test_create_and_retrieve_tasks
+    assert created.status_code == 201
+E   assert 200 == 201
+E    +  where 200 = <Response [200 OK]>.status_code
+____________________ test_update_delete_and_complete_tasks _____________________
+tests/test_api.py:40: in test_update_delete_and_complete_tasks
+    assert completed.json()["completed"] is True
+E   assert False is True
+_______________ test_invalid_titles_return_validation_errors[  ] _______________
+tests/test_api.py:50: in test_invalid_titles_return_validation_errors
+    assert response.status_code == 422
+E   assert 400 == 422
+E    +  where 400 = <Response [400 Bad Request]>.status_code
+_________ test_missing_tasks_and_invalid_updates_return_client_errors __________
+tests/test_api.py:54: in test_missing_tasks_and_invalid_updates_return_client_errors
+    assert client.get("/tasks/999").status_code == 404
+E   AssertionError: assert 400 == 404
+E    +  where 400 = <Response [400 Bad Request]>.status_code
+E    +    where <Response [400 Bad Request]> = get('/tasks/999')
+E    +      where get = <starlette.testclient.TestClient object at 0x1212b03b0>.get
+__________________ test_token_with_time_remaining_is_accepted __________________
+tests/test_authentication.py:33: in test_token_with_time_remaining_is_accepted
+    assert verify_token(token, "test-secret", now=1000).subject == "benchmark-user"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/api/authentication.py:72: in verify_token
+    raise AuthenticationError("Bearer token has expired")
+E   src.api.authentication.AuthenticationError: Bearer token has expired
+_______________ test_malformed_token_raises_authentication_error _______________
+tests/test_authentication.py:38: in test_malformed_token_raises_authentication_error
+    verify_token("not-a-token", "test-secret", now=1000)
+src/api/authentication.py:56: in verify_token
+    encoded_payload, encoded_signature = token.split(".", maxsplit=1)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: not enough values to unpack (expected 2, got 1)
+________________ test_connection_rolls_back_failed_transaction _________________
+tests/test_database.py:53: in test_connection_rolls_back_failed_transaction
+    assert count == 0
+E   assert 1 == 0
+_____________________ test_api_task_filter_and_sort_order ______________________
+tests/test_integration.py:12: in test_api_task_filter_and_sort_order
+    assert [task["title"] for task in client.get("/tasks?sort=asc").json()] == [
+E   AssertionError: assert ['Second', 'First'] == ['First', 'Second']
+E     
+E     At index 0 diff: 'Second' != 'First'
+E     Use -v to get more diff
+____________ test_api_completed_filter_returns_only_completed_tasks ____________
+tests/test_integration.py:27: in test_api_completed_filter_returns_only_completed_tasks
+    assert [
+E   AssertionError: assert ['Still open'] == ['Done']
+E     
+E     At index 0 diff: 'Still open' != 'Done'
+E     Use -v to get more diff
+_____________________ test_api_rejects_nonpositive_task_id _____________________
+tests/test_integration.py:34: in test_api_rejects_nonpositive_task_id
+    assert client.get("/tasks/0").status_code == 422
+           ^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/httpx2/_client.py:1107: in get
+    return self.request(
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/testclient.py:518: in request
+    return super().request(
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/httpx2/_client.py:791: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/httpx2/_client.py:988: in send
+    raise exc
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/httpx2/_client.py:982: in send
+    response.read()
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/httpx2/_models.py:890: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/httpx2/_models.py:906: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/httpx2/_models.py:961: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/httpx2/_client.py:138: in __iter__
+    yield from self._stream
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/testclient.py:384: in iter_body
+    exit_stack.close()
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py:627: in close
+    self.__exit__(None, None, None)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py:619: in __exit__
+    raise exc
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py:604: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/testclient.py:399: in close_app
+    raise exception
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/applications.py:1194: in __call__
+    await super().__call__(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/telemetry/_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:2811: in app
+    await route.handle(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:1839: in handle
+    await self.original_router.handle(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:2894: in handle
+    await included_router._handle_selected(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:1865: in _handle_selected
+    await original_route.handle(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:1328: in handle
+    await effective_context.app(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:166: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:152: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:745: in app
+    raw_response = await run_endpoint_function(
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py:374: in run_endpoint_function
+    return await run_in_threadpool(
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/telemetry/_api.py:244: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/api/routes.py:91: in get_task
+    return _response(service.get_task(task_id))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/services/task_service.py:87: in get_task
+    raise TaskValidationError("Task ID must be a positive integer")
+E   src.services.task_service.TaskValidationError: Task ID must be a positive integer
+_________________ test_delete_removes_only_the_requested_task __________________
+tests/test_integration.py:44: in test_delete_removes_only_the_requested_task
+    assert response.status_code == 204
+E   assert 200 == 204
+E    +  where 200 = <Response [200 OK]>.status_code
+____________ test_relative_database_path_uses_project_configuration ____________
+/Users/soumya/Desktop/task-management-system/tests/test_integration.py:56: in test_relative_database_path_uses_project_configuration
+    assert not (tmp_path / "data" / "tasks.db").exists()
+E   AssertionError: assert not True
+E    +  where True = exists()
+E    +    where exists = ((PosixPath('/private/var/folders/v7/8bhtbq9570v708jtybwzl6t40000gn/T/pytest-of-soumya/pytest-1/test_relative_database_path_us0') / 'data') / 'tasks.db').exists
+__________________ test_api_supports_description_only_updates __________________
+tests/test_integration.py:67: in test_api_supports_description_only_updates
+    assert response.status_code == 200
+E   assert 500 == 200
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+------------------------------ Captured log call -------------------------------
+ERROR    task_management.database:connection.py:39 SQLite operation failed for /private/var/folders/v7/8bhtbq9570v708jtybwzl6t40000gn/T/pytest-of-soumya/pytest-1/test_api_supports_description_0/update.db
+Traceback (most recent call last):
+  File "/Users/soumya/Desktop/task-management-system/src/database/connection.py", line 35, in connect
+    yield connection
+  File "/Users/soumya/Desktop/task-management-system/src/services/task_service.py", line 112, in update_task
+    cursor = connection.execute(
+        f"UPDATE tasks SET {assignments} WHERE id = ?", parameters
+    )
+sqlite3.OperationalError: near "WHERE": syntax error
+ERROR    task_management:main.py:81 Request PUT /tasks/1 failed due to a database error
+Traceback (most recent call last):
+  File "/Users/soumya/Desktop/task-management-system/src/database/connection.py", line 35, in connect
+    yield connection
+  File "/Users/soumya/Desktop/task-management-system/src/services/task_service.py", line 112, in update_task
+    cursor = connection.execute(
+        f"UPDATE tasks SET {assignments} WHERE id = ?", parameters
+    )
+sqlite3.OperationalError: near "WHERE": syntax error
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py", line 152, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py", line 745, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/routing.py", line 374, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+        _run_sync_endpoint, function=dependant.call, arguments=values
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/fastapi/telemetry/_api.py", line 244, in _run_sync_endpoint
+    return function(**arguments)
+  File "/Users/soumya/Desktop/task-management-system/src/api/routes.py", line 102, in update_task
+    return _response(service.update_task(task_id, values))
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/soumya/Desktop/task-management-system/src/services/task_service.py", line 111, in update_task
+    with self.database.connect() as connection:
+         ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/soumya/Desktop/task-management-system/src/database/connection.py", line 40, in connect
+    raise DatabaseError("Task database operation failed") from exc
+src.database.connection.DatabaseError: Task database operation failed
+_____________ test_api_task_pagination_returns_the_requested_page ______________
+tests/test_integration.py:79: in test_api_task_pagination_returns_the_requested_page
+    assert [task["title"] for task in page.json()] == ["Second"]
+E   AssertionError: assert ['Third'] == ['Second']
+E     
+E     At index 0 diff: 'Third' != 'Second'
+E     Use -v to get more diff
+__________________________ test_update_existing_task ___________________________
+tests/test_services.py:39: in test_update_existing_task
+    assert updated.completed is True
+E   AssertionError: assert False is True
+E    +  where False = Task(id=1, title='New title', description='Updated', completed=False, created_at=datetime.datetime(2026, 11, 24, 8, 59, 53, 291289, tzinfo=datetime.timezone.utc)).completed
+_______________________________ test_delete_task _______________________________
+tests/test_services.py:46: in test_delete_task
+    service.delete_task(created.id)
+src/services/task_service.py:126: in delete_task
+    raise TaskNotFoundError("Task not found")
+E   src.services.task_service.TaskNotFoundError: Task not found
+______________________________ test_complete_task ______________________________
+tests/test_services.py:58: in test_complete_task
+    assert completed.completed is True
+E   AssertionError: assert False is True
+E    +  where False = Task(id=1, title='Finish me', description='', completed=False, created_at=datetime.datetime(2026, 11, 24, 8, 59, 53, 296601, tzinfo=datetime.timezone.utc)).completed
+=========================== short test summary info ============================
+FAILED tests/test_api.py::test_create_and_retrieve_tasks - assert 200 == 201
+FAILED tests/test_api.py::test_update_delete_and_complete_tasks - assert Fals...
+FAILED tests/test_api.py::test_invalid_titles_return_validation_errors[  ] - ...
+FAILED tests/test_api.py::test_missing_tasks_and_invalid_updates_return_client_errors
+FAILED tests/test_authentication.py::test_token_with_time_remaining_is_accepted
+FAILED tests/test_authentication.py::test_malformed_token_raises_authentication_error
+FAILED tests/test_database.py::test_connection_rolls_back_failed_transaction
+FAILED tests/test_integration.py::test_api_task_filter_and_sort_order - Asser...
+FAILED tests/test_integration.py::test_api_completed_filter_returns_only_completed_tasks
+FAILED tests/test_integration.py::test_api_rejects_nonpositive_task_id - src....
+FAILED tests/test_integration.py::test_delete_removes_only_the_requested_task
+FAILED tests/test_integration.py::test_relative_database_path_uses_project_configuration
+FAILED tests/test_integration.py::test_api_supports_description_only_updates
+FAILED tests/test_integration.py::test_api_task_pagination_returns_the_requested_page
+FAILED tests/test_services.py::test_update_existing_task - AssertionError: as...
+FAILED tests/test_services.py::test_delete_task - src.services.task_service.T...
+FAILED tests/test_services.py::test_complete_task - AssertionError: assert Fa...
+17 failed, 17 passed in 0.42s
